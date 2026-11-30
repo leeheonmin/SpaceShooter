@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using TMPro;
 using Unity.VisualScripting.Dependencies.NCalc;
 using UnityEngine;
 using UnityEngine.AI;
@@ -30,8 +31,10 @@ public class MonsterCtrl : MonoBehaviour
     private readonly int hashHit = Animator.StringToHash("Hit");
     private readonly int hashPlayerDie = Animator.StringToHash("PlayerDie");
     private readonly int hashSpeed = Animator.StringToHash("Speed");
+    private readonly int hashDie = Animator.StringToHash("Die");
 
     private GameObject bloodEffect;
+    public int hp = 100;
     // Start is called before the first frame update
     void Start()
     {
@@ -61,6 +64,8 @@ public class MonsterCtrl : MonoBehaviour
         while (!isDie)
         {
             yield return new WaitForSeconds(0.3f);
+
+            if (state == State.DIE) yield break;
 
             float distance = Vector3.Distance(playerTr.position, monsterTr.position);
 
@@ -99,6 +104,9 @@ public class MonsterCtrl : MonoBehaviour
                     anim.SetBool(hashAttack, true);
                     break;
                 case State.DIE:
+                    isDie = true;
+                    anim.SetTrigger(hashDie);
+                    GetComponent<CapsuleCollider>().enabled = false;
                     break;
                 
             }
@@ -116,6 +124,7 @@ public class MonsterCtrl : MonoBehaviour
             Vector3 pos = coll.GetContact(0).point;
             Quaternion rot = Quaternion.LookRotation(-coll.GetContact(0).normal);
             ShowBloodEffect(pos, rot);
+            hp -= 10;
         }
     }
 
@@ -148,5 +157,13 @@ public class MonsterCtrl : MonoBehaviour
         agent.isStopped = true;
         anim.SetFloat(hashSpeed, Random.Range(0.8f, 1.2f));
         anim.SetTrigger(hashPlayerDie);
+    }
+    void OnEnable() 
+    {
+        PlayerCtrl.OnPlayerDie += this.OnPlayerDie;
+    }
+    void OnDisable()
+    {
+        PlayerCtrl.OnPlayerDie -= this.OnPlayerDie;
     }
 }
