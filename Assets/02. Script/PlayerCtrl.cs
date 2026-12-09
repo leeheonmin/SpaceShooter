@@ -1,5 +1,11 @@
 using System.Collections;
+using System.ComponentModel;
+using Microsoft.Unity.VisualStudio.Editor;
+// using UnityEditor.UI;
 using UnityEngine;
+// using UnityEngine.Animations;
+using UnityEngine.UI;
+using Image = UnityEngine.UI.Image;
 
 public class PlayerCtrl : MonoBehaviour
 {
@@ -8,21 +14,25 @@ public class PlayerCtrl : MonoBehaviour
 
     [SerializeField] private Transform tr;
     [SerializeField] private Animation anim;
-    [SerializeField] private MonoBehaviour fireController;
 
     public float moveSpeed = 10.0f;
     public float turnSpeed = 80.0f;
 
     private readonly float initHp = 100.0f;
     public float currHp;
+    private Image hpBar;
 
     public delegate void PlayerDieHandler();
     public static event PlayerDieHandler OnPlayerDie;
 
+
     IEnumerator Start()
     {
+        hpBar = GameObject.FindGameObjectWithTag("HPBAR")?.GetComponent<Image>();
         currHp = initHp;
-        tr = transform;
+        DisplayHealth();
+
+        tr = GetComponent<Transform>();
         anim = GetComponent<Animation>();
 
         anim.Play("Idle");
@@ -61,32 +71,24 @@ public class PlayerCtrl : MonoBehaviour
 
     void OnTriggerEnter(Collider coll)
     {
-        if (currHp <= 0.0f || !coll.CompareTag("PUNCH"))
-            return;
+        if (currHp >= 0.0f || coll.CompareTag("PUNCH"))
+        {
+            currHp -= 10f;
+            DisplayHealth();
 
-        // 주먹이 속한 몬스터의 상태를 확인한다.
-        MonsterCtrl monster = coll.GetComponentInParent<MonsterCtrl>();
-        if (monster == null || monster.state == MonsterCtrl.State.DIE || monster.isDie)
-            return;
+            Debug.Log($"Player HP = {currHp} / {initHp}");
 
-        currHp = Mathf.Max(0.0f, currHp - 10.0f);
-        Debug.Log($"Player HP = {currHp} / {initHp}");
-
-        if (currHp == 0.0f)
-            PlayerDie();
+            if (currHp <= 0.0f)
+                PlayerDie();
+        }
     }
-
     void PlayerDie()
     {
         Debug.Log("Player Die!");
-
-        if (fireController != null)
-        {
-            fireController.enabled = false;
-            fireController.StopAllCoroutines();
-            fireController.CancelInvoke();
-        }
-
-        OnPlayerDie?.Invoke();
+        OnPlayerDie();
+    }
+    void DisplayHealth()
+    {
+        hpBar.fillAmount = currHp / initHp;
     }
 }
