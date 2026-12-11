@@ -849,9 +849,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   state: 0
-  traceDist: 10
+  traceDist: 50
   attackDist: 2
   isDie: 0
+  hp: 100
 --- !u!195 &5342901952905259489
 NavMeshAgent:
   m_ObjectHideFlags: 0
