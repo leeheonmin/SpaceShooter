@@ -8,7 +8,7 @@ TagManager:
   - PLAYER
   - PUNCH
   - MONSTER
-  - HPBAR
+  - HP_BAR
   layers:
   - Default
   - TransparentFX
