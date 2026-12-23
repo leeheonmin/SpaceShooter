@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;       // Unity-UI를 사용하기 위해 선언한 네임스페이스
-using UnityEngine.Events;   // UnityEvent 관련 API를 사용하기 위해 선언한 네임스페이스
+using UnityEngine.Events;
+using UnityEngine.SceneManagement;   // UnityEvent 관련 API를 사용하기 위해 선언한 네임스페이스
 
 public class UIManager : MonoBehaviour
 {
@@ -14,7 +15,8 @@ public class UIManager : MonoBehaviour
     void Start()
     {
         // UnityAction을 사용한 이벤트 연결 방식
-        action = () => OnButtonClick(startButton.name);
+        // action = () => OnButtonClick(startButton.name);
+        action = () => OnStartClick();
         startButton.onClick.AddListener(action);
 
         // 무명 메서드를 활용한 이벤트 연결 방식
@@ -27,5 +29,12 @@ public class UIManager : MonoBehaviour
     public void OnButtonClick(string msg)
     {
         Debug.Log($"Click Button : {msg}");
+    }
+
+    public void OnStartClick()
+    {
+        SceneManager.LoadScene("Level_01");
+        SceneManager.LoadScene("Play", LoadSceneMode.Additive);
+
     }
 }

@@ -9,6 +9,7 @@ TagManager:
   - PUNCH
   - MONSTER
   - HP_BAR
+  - SCORE TEXT
   layers:
   - Default
   - TransparentFX
